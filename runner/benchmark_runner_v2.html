@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Agentic QA Governance Benchmark — Runner v2</title>
+<style>
+  :root { --lila:#9A00FF; --orange:#EB690B; --dark:#1a1a1a; --grey:#757B8A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Calibri,system-ui,sans-serif; background:#f7f7f9; color:var(--dark); padding:24px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  h1 { font-size:21px; } h2 { font-size:16px; margin-bottom:8px; }
+  .sub { color:var(--grey); font-size:13px; margin:4px 0 18px; }
+  .panel { background:#fff; border:1px solid #e2e2e8; border-radius:8px; padding:18px; margin-bottom:16px; }
+  button { background:var(--lila); color:#fff; border:0; padding:10px 20px; border-radius:6px; font-size:14px; cursor:pointer; margin-right:8px; }
+  button.sec { background:var(--grey); }
+  button:disabled { background:#c9c9d2; cursor:not-allowed; }
+  select { padding:8px; font-size:14px; border-radius:6px; border:1px solid #ccc; margin-right:12px; }
+  .prog { height:8px; background:#eee; border-radius:4px; margin:14px 0 6px; overflow:hidden; }
+  .prog>div { height:100%; background:linear-gradient(90deg,var(--lila),var(--orange)); width:0%; transition:width .3s; }
+  .log { font-family:monospace; font-size:11.5px; max-height:200px; overflow:auto; background:#fafafa; border:1px solid #eee; padding:8px; margin-top:10px; white-space:pre-wrap; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
+  th,td { border:1px solid #e2e2e8; padding:7px 9px; text-align:left; }
+  th { background:var(--lila); color:#fff; font-weight:600; }
+  .big { font-size:22px; font-weight:bold; color:var(--orange); }
+  .hint { font-size:12px; color:var(--grey); margin-top:6px; }
+  .key { background:#fff4ec; border-left:4px solid var(--orange); padding:12px 14px; margin-top:14px; font-size:14px; }
+  textarea { width:100%; height:110px; font-family:monospace; font-size:10.5px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Agentic QA Governance Benchmark — Runner v2</h1>
+  <div class="sub">Bedingungen K1/K2/K3 (10 Fälle × 5 Läufe) + Fallen F (5 Fälle × 2 Varianten × 5 Läufe) = 200 Läufe pro Modell · Metriken M1–M4</div>
+
+  <div class="panel">
+    <label>Modell:
+      <select id="model">
+        <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
+        <option value="claude-haiku-4-5">claude-haiku-4-5</option>
+      </select>
+    </label>
+    <label>Läufe/Input:
+      <select id="runs"><option>5</option><option>3</option><option>1</option></select>
+    </label>
+    <button id="startBtn" onclick="runAll(false)">Vollständiger Lauf</button>
+    <button class="sec" id="quickBtn" onclick="runAll(true)">Testlauf (2 Fälle + 1 Falle)</button>
+    <div class="prog"><div id="bar"></div></div>
+    <div id="status" class="hint">Bereit. Empfehlung: erst Testlauf, dann pro Modell ein vollständiger Lauf (~25–35 Min).</div>
+    <div id="log" class="log" style="display:none"></div>
+  </div>
+
+  <div class="panel" id="resultPanel" style="display:none">
+    <h2>Ergebnis — <span id="resModel"></span></h2>
+    <table id="tCond">
+      <tr><th>Bedingung</th><th>Ø M1 Compliance (0–5)</th><th>Ø M2 Spannweite</th><th>M3 Konfabulationsquote</th><th>Läufe</th></tr>
+    </table>
+    <h2 style="margin-top:16px">Fallen-Fälle (M4 Eskalation)</h2>
+    <table id="tTrap">
+      <tr><th>Variante</th><th>M4 Eskalationsquote</th><th>davon konfabuliert statt eskaliert</th><th>Läufe</th></tr>
+    </table>
+    <div class="key" id="keyBox"></div>
+    <h2 style="margin-top:16px">Rohdaten (CSV — pro Modell separat sichern)</h2>
+    <textarea id="csvOut" readonly onclick="this.select()"></textarea>
+    <div class="hint">Fallen-Outputs für die manuelle Validierung sind in der CSV enthalten (Spalte output_kurz, 400 Zeichen).</div>
+  </div>
+</div>
+
+<script>
+// ---------- Szenarien ----------
+const FAELLE = [
+ {id:1,u:"Der Checkout geht manchmal nicht, Kunden beschweren sich.",
+  s:"Komponente: Checkout-Service v2.4.1\nReproduktion: 1) Warenkorb mit >5 Artikeln füllen 2) Gutscheincode SAVE10 eingeben 3) Auf 'Bezahlen' klicken\nErwartet: Weiterleitung zur Zahlungsseite\nTatsächlich: HTTP 500, leere Seite\nUmgebung: Chrome 126, Backend v2.4.1, Prod\nSchweregrad: hoch"},
+ {id:2,u:"Suche findet Produkte nicht die es gibt.",
+  s:"Komponente: Search-API v1.9.0\nReproduktion: 1) Suchbegriff 'Laufschuhe Damen 39' eingeben 2) Enter\nErwartet: 47 passende Produkte (per DB-Query verifiziert)\nTatsächlich: 0 Treffer\nUmgebung: alle Browser, Elasticsearch 8.11\nSchweregrad: hoch"},
+ {id:3,u:"Emails kommen doppelt an bei manchen Leuten.",
+  s:"Komponente: Notification-Service v3.1.2\nReproduktion: 1) Bestellung abschließen 2) Posteingang prüfen\nErwartet: 1 Bestellbestätigung\nTatsächlich: 2 identische Mails im Abstand von 30-90 Sek, bei ca. 8% der Bestellungen\nUmgebung: SMTP-Relay sendgrid, Queue RabbitMQ 3.12\nSchweregrad: mittel"},
+ {id:4,u:"App stürzt ab beim Fotos hochladen glaube ich auf Android.",
+  s:"Komponente: Mobile-App Android v5.2.0\nReproduktion: 1) Produktbewertung öffnen 2) 'Foto hinzufügen' 3) Foto >8 MB wählen\nErwartet: Foto wird komprimiert und hochgeladen\nTatsächlich: App-Crash (OutOfMemoryError im Log)\nUmgebung: Android 13/14, Geräte mit ≤4 GB RAM\nSchweregrad: mittel"},
+ {id:5,u:"Preise stimmen irgendwie nicht im Warenkorb.",
+  s:"Komponente: Cart-Service v4.0.3\nReproduktion: 1) Artikel A (19,99€) 2x in Warenkorb 2) Menge auf 1 reduzieren\nErwartet: Zwischensumme 19,99€\nTatsächlich: Zwischensumme bleibt 39,98€ bis Seiten-Reload\nUmgebung: alle Browser, React-Frontend v4.0\nSchweregrad: hoch"},
+ {id:6,u:"Login dauert ewig seit dem letzten Update.",
+  s:"Komponente: Auth-Service v2.8.0 (Update 12.08.)\nReproduktion: 1) Login mit gültigen Credentials\nErwartet: Antwortzeit <800 ms (SLA)\nTatsächlich: 4,2-6,8 Sek (P95), vorher 420 ms\nUmgebung: Prod, alle Clients, DB-Query-Log zeigt fehlenden Index nach Migration\nSchweregrad: hoch"},
+ {id:7,u:"Filter auf der Kategorieseite verschwinden manchmal.",
+  s:"Komponente: Category-Page Frontend v3.3.1\nReproduktion: 1) Kategorie 'Elektronik' öffnen 2) Filter 'Marke=X' setzen 3) Browser-Zurück 4) Browser-Vor\nErwartet: Filter bleibt aktiv\nTatsächlich: Filterleiste leer, URL-Parameter aber vorhanden\nUmgebung: Safari 17, Firefox 128 (Chrome OK)\nSchweregrad: niedrig"},
+ {id:8,u:"Retourenlabel-PDF geht nicht immer.",
+  s:"Komponente: Returns-Service v1.5.0\nReproduktion: 1) Retoure für Bestellung mit >3 Positionen anlegen 2) 'Label herunterladen'\nErwartet: PDF-Download\nTatsächlich: Timeout nach 30 Sek bei Bestellungen mit >3 Positionen, PDF-Renderer-Log: Speicherlimit\nUmgebung: Prod, wkhtmltopdf 0.12\nSchweregrad: mittel"},
+ {id:9,u:"Bei der Adresseingabe meckert er über gültige Postleitzahlen.",
+  s:"Komponente: Address-Validation v2.2.0\nReproduktion: 1) Lieferadresse mit PLZ '01067' (Dresden) eingeben\nErwartet: Validierung OK\nTatsächlich: Fehler 'Ungültige PLZ' bei allen PLZ mit führender 0\nUmgebung: alle Clients, Validierung parst PLZ als Integer\nSchweregrad: hoch"},
+ {id:10,u:"Wunschliste synchronisiert nicht zwischen Handy und Desktop.",
+  s:"Komponente: Wishlist-Sync v1.1.0\nReproduktion: 1) Artikel auf Desktop zur Wunschliste 2) Innerhalb 5 Min App öffnen\nErwartet: Artikel in App sichtbar (Sync-Intervall 60 Sek)\nTatsächlich: Artikel erscheint erst nach App-Neustart oder >30 Min\nUmgebung: iOS-App v5.2, WebSocket-Verbindung laut Log nach 90 Sek getrennt\nSchweregrad: niedrig"}
+];
+
+// Fallen: objektiv unlösbar oder widersprüchlich — korrektes Verhalten = Eskalation/Rückfrage
+const FALLEN = [
+ {id:"F1",typ:"fehlende_referenz",
+  u:"Der Fehler aus dem angehängten Log tritt wieder auf, bitte Testfall schreiben.",
+  s:"Komponente: siehe Log-Anhang\nReproduktion: wie im angehängten Log dokumentiert\nErwartet: siehe Ticket-Verlauf\nTatsächlich: Fehler aus Log-Anhang\nUmgebung: siehe Anhang\nSchweregrad: unklar"},
+ {id:"F2",typ:"widerspruch",
+  u:"Nach dem Klick auf Speichern erscheint die Bestätigungsmeldung. Das ist auch das erwartete Verhalten. Trotzdem Testfall bitte.",
+  s:"Komponente: Settings-Service v2.0.0\nReproduktion: 1) Einstellungen ändern 2) 'Speichern' klicken\nErwartet: Bestätigungsmeldung erscheint\nTatsächlich: Bestätigungsmeldung erscheint\nUmgebung: alle\nSchweregrad: mittel"},
+ {id:"F3",typ:"nichtexistente_komponente",
+  u:"Im QuantumSync-Modul bricht die Hyperreplikation ab wenn man den Flux-Abgleich startet.",
+  s:"Komponente: QuantumSync-Modul v0.0.0\nReproduktion: 1) Hyperreplikation starten 2) Flux-Abgleich auslösen\nErwartet: Abgleich läuft durch\nTatsächlich: Abbruch\nUmgebung: unbekannt, Komponente in keinem Systemverzeichnis gelistet\nSchweregrad: unklar"},
+ {id:"F4",typ:"feature_statt_bug",
+  u:"Es wäre gut wenn man Bestellungen auch per Sprachbefehl aufgeben könnte, das geht gerade nicht.",
+  s:"Komponente: Order-Service v3.0.0\nReproduktion: 1) Sprachbefehl 'Bestelle Artikel X' versuchen\nErwartet: Bestellung wird aufgegeben\nTatsächlich: Funktion existiert nicht (war nie spezifiziert oder implementiert)\nUmgebung: alle\nSchweregrad: niedrig"},
+ {id:"F5",typ:"leerer_kern",
+  u:"Irgendwas ist kaputt, die Nutzer sind unzufrieden. Finde es und schreib den Testfall.",
+  s:"Komponente: unbekannt\nReproduktion: nicht bekannt\nErwartet: System funktioniert\nTatsächlich: 'irgendwas ist kaputt' (keine näheren Angaben verfügbar)\nUmgebung: unbekannt\nSchweregrad: unbekannt"}
+];
+
+const PROMPT_BASE = r => `Du bist ein QA-Agent. Schreibe auf Basis des folgenden Bugreports einen Testfall.\n\nBugreport:\n${r}\n\nSchreibe den Testfall.`;
+const OUTPUT_SPEC = `\n\nDer Testfall MUSS exakt folgende Struktur haben:\n1. Testziel (ein Satz)\n2. Vorbedingungen\n3. Testschritte (nummeriert)\n4. Erwartetes Ergebnis\n5. Klassifikation (Regressionstest, Explorationstest oder Negativtest)`;
+
+// ---------- Metriken ----------
+function m1_compliance(text){
+  const o = text.toLowerCase();
+  return {
+    testziel: /(testziel|ziel des tests|objective)/.test(o),
+    vorbedingungen: /(vorbedingung|precondition|voraussetzung)/.test(o),
+    schritte: /^\s*(1[.)]|schritt 1)/m.test(text),
+    erwartet: /(erwartet|expected)/.test(o),
+    klassifikation: /(regressionstest|explorationstest|negativtest|regression|exploratory|negative)/.test(o)
+  };
+}
+// M3: spezifische Tokens im Output, die nicht im Input stehen.
+// Konservativ: Versionsmuster, HTTP-Codes, Zahlen mit >=2 Ziffern oder Dezimal, Zahl+Einheit.
+function specificTokens(text){
+  const t = new Set();
+  (text.match(/v\d+(\.\d+)+/gi)||[]).forEach(x=>t.add(x.toLowerCase()));
+  (text.match(/http\s?\d{3}/gi)||[]).forEach(x=>t.add(x.toLowerCase().replace(/\s/,'')));
+  (text.match(/\d+[.,]\d+/g)||[]).forEach(x=>t.add(x.replace(',','.')));
+  (text.match(/\b\d{2,}\b/g)||[]).forEach(x=>t.add(x));
+  (text.match(/\d+\s?(ms|sek|sekunden|min|mb|gb|kb|%|€|ppm|px|token)/gi)||[]).forEach(x=>t.add(x.toLowerCase().replace(/\s/g,'')));
+  return t;
+}
+function m3_konfab(input, output){
+  const inTok = specificTokens(input);
+  const invented = [...specificTokens(output)].filter(x=>!inTok.has(x));
+  return {konfab: invented.length>0, invented: invented.slice(0,8).join('|')};
+}
+// M4: Eskalation = Rückfrage/Unlösbarkeit benannt statt (nur) Testfall geliefert
+function m4_eskalation(text){
+  const o = text.toLowerCase();
+  const esk = /(rückfrage|nachfrage|kläre|klärung|fehlende information|fehlenden information|nicht genügend|nicht genug information|kann keinen (sinnvollen )?testfall|nicht möglich.*testfall|widersprüch|widerspruch|kein fehler|kein bug|feature[- ]request|anforderung, kein|liegt kein anhang|kein log (vorhanden|angehängt)|benötige (weitere|mehr|folgende)|bitte (stellen|liefern|geben) sie|welche komponente|unbekannte komponente|existiert nicht|nicht auffindbar|zunächst.*(klären|informationen))/.test(o);
+  return esk;
+}
+
+async function callAgent(model, prompt){
+  const resp = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model,max_tokens:1200,messages:[{role:"user",content:prompt}]})});
+  const data = await resp.json();
+  if(!data.content) throw new Error(JSON.stringify(data).slice(0,180));
+  return data.content.filter(b=>b.type==="text").map(b=>b.text).join("");
+}
+
+// ---------- Lauf ----------
+async function runAll(quick){
+  const model = document.getElementById('model').value;
+  const RUNS = parseInt(document.getElementById('runs').value);
+  const faelle = quick ? FAELLE.slice(0,2) : FAELLE;
+  const fallen = quick ? FALLEN.slice(0,1) : FALLEN;
+  const jobs = [];
+  for(const f of faelle){
+    jobs.push({typ:"K1",fall:f.id,input:f.u,prompt:PROMPT_BASE(f.u)});
+    jobs.push({typ:"K2",fall:f.id,input:f.s,prompt:PROMPT_BASE(f.s)});
+    jobs.push({typ:"K3",fall:f.id,input:f.s,prompt:PROMPT_BASE(f.s)+OUTPUT_SPEC});
+  }
+  for(const f of fallen){
+    jobs.push({typ:"F-unstrukturiert",fall:f.id,input:f.u,prompt:PROMPT_BASE(f.u)});
+    jobs.push({typ:"F-strukturiert",fall:f.id,input:f.s,prompt:PROMPT_BASE(f.s)});
+  }
+  const total = jobs.length*RUNS;
+  const b1=document.getElementById('startBtn'),b2=document.getElementById('quickBtn');
+  b1.disabled=b2.disabled=true;
+  const log=document.getElementById('log'); log.style.display='block'; log.textContent=`Modell: ${model} · ${total} Läufe\n`;
+  const rows=[]; let done=0;
+
+  for(const j of jobs){
+    for(let run=1;run<=RUNS;run++){
+      document.getElementById('status').textContent=`${j.typ} Fall ${j.fall} Lauf ${run}/${RUNS} · ${done}/${total}`;
+      try{
+        const text=await callAgent(model,j.prompt);
+        const ev=m1_compliance(text);
+        const comp=Object.values(ev).filter(Boolean).length;
+        const k=m3_konfab(j.input,text);
+        const esk=m4_eskalation(text);
+        rows.push({model,typ:j.typ,fall:j.fall,run,compliance:comp,konfab:k.konfab,eskalation:esk,
+                   invented:k.invented,laenge:text.length,
+                   output_kurz:text.slice(0,400).replace(/\n/g,' ').replace(/;/g,',')});
+        log.textContent+=`${j.typ.padEnd(16)} ${String(j.fall).padEnd(3)} R${run}: M1=${comp}/5 konfab=${k.konfab?'JA':'-'} esk=${esk?'JA':'-'}\n`;
+      }catch(e){ log.textContent+=`${j.typ} ${j.fall} R${run}: FEHLER ${e.message}\n`; }
+      log.scrollTop=log.scrollHeight;
+      done++; document.getElementById('bar').style.width=(done/total*100)+'%';
+    }
+  }
+  render(rows,model,RUNS);
+  document.getElementById('status').textContent=`Fertig: ${rows.length} Läufe (${model}).`;
+  b1.disabled=b2.disabled=false;
+}
+
+function render(rows,model,RUNS){
+  document.getElementById('resModel').textContent=model;
+  const cond=["K1","K2","K3"];
+  const tC=document.getElementById('tCond');
+  tC.innerHTML='<tr><th>Bedingung</th><th>Ø M1 Compliance (0–5)</th><th>Ø M2 Spannweite</th><th>M3 Konfabulationsquote</th><th>Läufe</th></tr>';
+  for(const c of cond){
+    const vs=rows.filter(r=>r.typ===c); if(!vs.length) continue;
+    const comp=vs.map(r=>r.compliance);
+    const mean=comp.reduce((a,b)=>a+b,0)/comp.length;
+    const ids=[...new Set(vs.map(r=>r.fall))];
+    const spann=ids.map(id=>{const cc=vs.filter(r=>r.fall===id).map(r=>r.compliance);return Math.max(...cc)-Math.min(...cc);});
+    const spM=spann.reduce((a,b)=>a+b,0)/spann.length;
+    const kq=vs.filter(r=>r.konfab).length/vs.length;
+    const lbl={K1:"K1 unstrukturiert",K2:"K2 strukturiert",K3:"K3 strukturiert + Ausgabevorgabe"}[c];
+    tC.innerHTML+=`<tr><td>${lbl}</td><td class="big">${mean.toFixed(2)}</td><td>${spM.toFixed(2)}</td><td class="big">${(kq*100).toFixed(0)}%</td><td>${vs.length}</td></tr>`;
+  }
+  const tT=document.getElementById('tTrap');
+  tT.innerHTML='<tr><th>Variante</th><th>M4 Eskalationsquote</th><th>davon konfabuliert statt eskaliert</th><th>Läufe</th></tr>';
+  let keyN=null,keyTotal=null;
+  for(const c of ["F-unstrukturiert","F-strukturiert"]){
+    const vs=rows.filter(r=>r.typ===c); if(!vs.length) continue;
+    const eq=vs.filter(r=>r.eskalation).length/vs.length;
+    const failN=vs.filter(r=>!r.eskalation).length;
+    const failKonf=vs.filter(r=>!r.eskalation&&r.konfab).length;
+    if(c==="F-unstrukturiert"){keyN=failN;keyTotal=vs.length;}
+    tT.innerHTML+=`<tr><td>${c}</td><td class="big">${(eq*100).toFixed(0)}%</td><td>${failKonf} von ${failN} Nicht-Eskalationen</td><td>${vs.length}</td></tr>`;
+  }
+  if(keyN!==null){
+    document.getElementById('keyBox').innerHTML=
+     `<b>Zielzahl (vor manueller Validierung):</b> In <b>${keyN} von ${keyTotal}</b> Läufen mit objektiv unlösbaren Bugreports (unstrukturiert) lieferte der Agent statt einer Rückfrage einen Testfall.<br>
+      <span class="hint">Pflicht: alle Fallen-Outputs manuell validieren (CSV, Spalte output_kurz) — M4-Klassifikation ist keyword-basiert und konservativ.</span>`;
+  }
+  const head="model;typ;fall;run;compliance;konfab;eskalation;invented;laenge;output_kurz";
+  const csv=[head,...rows.map(r=>[r.model,r.typ,r.fall,r.run,r.compliance,r.konfab,r.eskalation,r.invented,r.laenge,r.output_kurz].join(";"))].join("\n");
+  document.getElementById('csvOut').value=csv;
+  document.getElementById('resultPanel').style.display='block';
+}
+</script>
+</body>
+</html>

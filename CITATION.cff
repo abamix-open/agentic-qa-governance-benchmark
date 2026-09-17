@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Bei Verwendung dieses Benchmarks bitte wie folgt zitieren."
+title: "Agentic QA Governance Benchmark"
+authors:
+  - family-names: Sienou
+    given-names: Amadou
+version: 1.0.0
+date-released: 2026-10-23
+license: MIT
+repository-code: "https://github.com/USER/agentic-qa-governance-benchmark"
+keywords:
+  - Agentic QA
+  - KI-Governance
+  - LLM-Evaluation
+  - Testautomatisierung
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Sienou
+      given-names: Amadou
+  title: "Der Agent erkennt, was fehlt — aber nicht, was falsch ist"
+  journal: "German Testing Magazin"
+  year: 2026
