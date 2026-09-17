@@ -85,6 +85,6 @@ Der Fallen-Abnahmetest für eigene Agenten (Maßnahme 5 des Beitrags) benötigt 
 
 Code (runner/): MIT · Daten, Szenarien, Abbildungen (data/, scenarios/, figures/): CC BY 4.0
 
-> Sienou, A. (2026): Agentic QA Governance Benchmark. https://github.com/USER/agentic-qa-governance-benchmark
-
+> Sienou, A. (2026): Agentic QA Governance Benchmark. https://github.com/abamix-open/agentic-qa-governance-benchmark
+> 
 Details: `CITATION.cff`
