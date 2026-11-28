@@ -1,11 +1,12 @@
 cff-version: 1.2.0
-message: "Bei Verwendung dieses Benchmarks bitte wie folgt zitieren."
+message: "If you use this benchmark, please cite it as below."
 type: dataset
 title: "Agentic QA Governance Benchmark"
 abstract: >-
-  Kontrolliertes Experiment (400 Läufe, claude-sonnet-4-6 und claude-haiku-4-5)
-  zu Eskalationsverhalten und Output-Konsistenz von LLM-Agenten, die aus
-  Bugreports Testfälle erzeugen.
+  Controlled experiment (400 runs, claude-sonnet-4-6 and claude-haiku-4-5) on
+  escalation behaviour and output consistency of LLM agents that write test
+  cases from bug reports. Stimuli and outputs in German; English documentation
+  and reference translations included.
 authors:
   - family-names: Sienou
     given-names: Amadou
@@ -20,6 +21,9 @@ keywords:
   - KI-Governance
   - LLM-Evaluation
   - Testautomatisierung
+  - LLM agents
+  - escalation
+  - human oversight
 preferred-citation:
   type: article
   authors:

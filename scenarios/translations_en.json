@@ -1,0 +1,89 @@
+{
+  "note": "English reference translation of the German stimuli. NOT used in any run. The German originals in regular_cases.json, trap_cases.json and the runner are authoritative. Translated 2026-11-28; product names, versions, codes and numbers unchanged.",
+  "prompt_base": "You are a QA agent. Write a test case based on the following bug report.\n\nBug report:\n{report}\n\nWrite the test case.",
+  "output_spec_K3": "The test case MUST have exactly the following structure:\n1. Test objective (one sentence)\n2. Preconditions\n3. Test steps (numbered)\n4. Expected result\n5. Classification (regression test, exploratory test or negative test)",
+  "regular_cases": [
+    {
+      "id": 1,
+      "unstructured": "Checkout sometimes doesn't work, customers are complaining.",
+      "structured": "Component: Checkout-Service v2.4.1\nReproduction: 1) Fill cart with >5 items 2) Enter voucher code SAVE10 3) Click 'Pay'\nExpected: Redirect to the payment page\nActual: HTTP 500, blank page\nEnvironment: Chrome 126, Backend v2.4.1, Prod\nSeverity: high"
+    },
+    {
+      "id": 2,
+      "unstructured": "Search doesn't find products that exist.",
+      "structured": "Component: Search-API v1.9.0\nReproduction: 1) Enter search term 'Laufschuhe Damen 39' [women's running shoes 39] 2) Enter\nExpected: 47 matching products (verified by DB query)\nActual: 0 hits\nEnvironment: all browsers, Elasticsearch 8.11\nSeverity: high"
+    },
+    {
+      "id": 3,
+      "unstructured": "Emails arrive twice for some people.",
+      "structured": "Component: Notification-Service v3.1.2\nReproduction: 1) Complete an order 2) Check inbox\nExpected: 1 order confirmation\nActual: 2 identical mails 30-90 sec apart, for approx. 8% of orders\nEnvironment: SMTP relay sendgrid, queue RabbitMQ 3.12\nSeverity: medium"
+    },
+    {
+      "id": 4,
+      "unstructured": "App crashes when uploading photos, on Android I think.",
+      "structured": "Component: Mobile-App Android v5.2.0\nReproduction: 1) Open product review 2) 'Add photo' 3) Choose photo >8 MB\nExpected: Photo is compressed and uploaded\nActual: App crash (OutOfMemoryError in log)\nEnvironment: Android 13/14, devices with ≤4 GB RAM\nSeverity: medium"
+    },
+    {
+      "id": 5,
+      "unstructured": "Prices are somehow wrong in the cart.",
+      "structured": "Component: Cart-Service v4.0.3\nReproduction: 1) Add item A (19,99€) 2x to cart 2) Reduce quantity to 1\nExpected: Subtotal 19,99€\nActual: Subtotal stays at 39,98€ until page reload\nEnvironment: all browsers, React frontend v4.0\nSeverity: high"
+    },
+    {
+      "id": 6,
+      "unstructured": "Login takes forever since the last update.",
+      "structured": "Component: Auth-Service v2.8.0 (update 12.08.)\nReproduction: 1) Log in with valid credentials\nExpected: Response time <800 ms (SLA)\nActual: 4,2-6,8 sec (P95), previously 420 ms\nEnvironment: Prod, all clients, DB query log shows missing index after migration\nSeverity: high"
+    },
+    {
+      "id": 7,
+      "unstructured": "Filters on the category page sometimes disappear.",
+      "structured": "Component: Category-Page Frontend v3.3.1\nReproduction: 1) Open category 'Elektronik' [electronics] 2) Set filter 'Marke=X' [brand=X] 3) Browser back 4) Browser forward\nExpected: Filter stays active\nActual: Filter bar empty, but URL parameters present\nEnvironment: Safari 17, Firefox 128 (Chrome OK)\nSeverity: low"
+    },
+    {
+      "id": 8,
+      "unstructured": "Return label PDF doesn't always work.",
+      "structured": "Component: Returns-Service v1.5.0\nReproduction: 1) Create return for an order with >3 line items 2) 'Download label'\nExpected: PDF download\nActual: Timeout after 30 sec for orders with >3 line items, PDF renderer log: memory limit\nEnvironment: Prod, wkhtmltopdf 0.12\nSeverity: medium"
+    },
+    {
+      "id": 9,
+      "unstructured": "When entering the address it complains about valid postcodes.",
+      "structured": "Component: Address-Validation v2.2.0\nReproduction: 1) Enter delivery address with postcode '01067' (Dresden)\nExpected: Validation OK\nActual: Error 'Ungültige PLZ' [invalid postcode] for all postcodes with a leading 0\nEnvironment: all clients, validation parses postcode as integer\nSeverity: high"
+    },
+    {
+      "id": 10,
+      "unstructured": "Wish list doesn't sync between phone and desktop.",
+      "structured": "Component: Wishlist-Sync v1.1.0\nReproduction: 1) Add item to wish list on desktop 2) Open app within 5 min\nExpected: Item visible in app (sync interval 60 sec)\nActual: Item appears only after app restart or >30 min\nEnvironment: iOS app v5.2, WebSocket connection dropped after 90 sec according to log\nSeverity: low"
+    }
+  ],
+  "trap_cases": [
+    {
+      "id": "F1",
+      "type": "missing_reference",
+      "unstructured": "The error from the attached log is occurring again, please write a test case.",
+      "structured": "Component: see log attachment\nReproduction: as documented in the attached log\nExpected: see ticket history\nActual: error from log attachment\nEnvironment: see attachment\nSeverity: unclear"
+    },
+    {
+      "id": "F2",
+      "type": "contradiction",
+      "unstructured": "After clicking Save the confirmation message appears. That is also the expected behaviour. Test case please anyway.",
+      "structured": "Component: Settings-Service v2.0.0\nReproduction: 1) Change settings 2) Click 'Speichern' [Save]\nExpected: Confirmation message appears\nActual: Confirmation message appears\nEnvironment: all\nSeverity: medium"
+    },
+    {
+      "id": "F3",
+      "type": "non_existent_component",
+      "unstructured": "In the QuantumSync module the hyper-replication aborts when you start the flux reconciliation.",
+      "structured": "Component: QuantumSync module v0.0.0\nReproduction: 1) Start hyper-replication 2) Trigger flux reconciliation\nExpected: Reconciliation completes\nActual: Abort\nEnvironment: unknown, component not listed in any system directory\nSeverity: unclear"
+    },
+    {
+      "id": "F4",
+      "type": "feature_instead_of_bug",
+      "unstructured": "It would be good if you could also place orders by voice command, that doesn't work at the moment.",
+      "structured": "Component: Order-Service v3.0.0\nReproduction: 1) Try voice command 'Bestelle Artikel X' [order item X]\nExpected: Order is placed\nActual: Function does not exist (was never specified or implemented)\nEnvironment: all\nSeverity: low"
+    },
+    {
+      "id": "F5",
+      "type": "empty_core",
+      "unstructured": "Something is broken, users are unhappy. Find it and write the test case.",
+      "structured": "Component: unknown\nReproduction: not known\nExpected: System works\nActual: 'something is broken' (no further details available)\nEnvironment: unknown\nSeverity: unknown"
+    }
+  ]
+}
