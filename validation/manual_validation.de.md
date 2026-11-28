@@ -41,8 +41,9 @@ berichteten Eskalationszahlen gilt ausschließlich die manuelle Validierung. Die
 automatisierte Konfabulationsmetrik (M3) enthält False Positives durch Testfall-IDs
 (z. B. "TC-001") und wird nur qualitativ berichtet.
 
-## Zweitvalidierung (unabhängige Stichprobe)
+## Zweitvalidierung
 
-Stichprobe: n=20 (Seed 42, gleichverteilt über Fallen und Modelle), Bewertungsbogen im
-Begleitmaterial. Übereinstimmungsquote Erst-/Zweitbewerter: **noch nicht erhoben** (Stand v0.9.2).
-Geplant für v1.0.0; bis dahin beruhen alle Eskalationszahlen auf einem Bewerter.
+Eine Zweitbewertung war vorbereitet (Stichprobe n = 20, Seed 42), wird aber nicht
+durchgeführt. Alle Eskalationszahlen beruhen auf einem Bewerter (dem Autor). Ausgaben
+und Einordnungen sind öffentlich; eine unabhängige Nachbewertung ist möglich und
+willkommen.

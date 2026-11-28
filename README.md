@@ -107,8 +107,8 @@ use the reference translations; results are then not directly comparable with
 - Two models from one vendor; extension to other vendors is welcome (pull requests).
 - 5 runs per cell; descriptive counts, no inferential statistics.
 - M1 is keyword-based (conservative); M3 is reliable only qualitatively.
-- Manual validation by one rater. A second rating of a stratified sample (n = 20)
-  is prepared but not yet performed (as of v0.9.2; planned for v1.0.0).
+- Manual validation by one rater (the author). A second rating is not planned;
+  all classifications are published in `data/` and `validation/` for independent re-rating.
 
 ## Licence and citation
 

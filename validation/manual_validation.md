@@ -41,9 +41,9 @@ differently. Consequence: all reported escalation figures rely on the manual
 validation only. The automated confabulation metric (M3) contains false positives
 from test-case IDs (e.g. "TC-001") and is reported qualitatively only.
 
-## Second rating (independent sample)
+## Second rating
 
-Sample: n = 20 (seed 42, evenly distributed over traps and models); rating sheet
-in the companion material. Agreement between first and second rater: **not yet
-collected** (as of v0.9.2). Planned for v1.0.0; until then all escalation figures
-rest on a single rater.
+A second rating was prepared (stratified sample n = 20, seed 42) but will not be
+carried out. All escalation figures rest on a single rater (the author). The
+outputs and classifications are public, so independent re-rating is possible;
+contributions are welcome.
