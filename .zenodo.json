@@ -1,0 +1,31 @@
+{
+  "title": "Agentic QA Governance Benchmark",
+  "upload_type": "dataset",
+  "version": "0.9.2",
+  "description": "<p>Controlled, reproducible experiment on escalation behaviour and output consistency of LLM agents that write test cases from bug reports. 400 runs with claude-sonnet-4-6 and claude-haiku-4-5: 10 regular e-commerce bug reports in three conditions (unstructured, structured, structured with mandatory output specification) and 5 unsolvable trap reports in two variants, 5 runs per cell; manual validation of all 100 trap outputs.</p><p>Core finding: both models escalated missing information in 30 of 30 unstructured trap runs, but escalated false yet plausible information (a contradiction, an invented component) in 0 of 20 runs and delivered complete test cases instead.</p><p>Stimuli and model outputs are in German; English documentation and reference translations are included. Manual validation by one rater; a second rating is planned for v1.0.0.</p><p>Licences: data, scenarios and figures CC BY 4.0; code in runner/ MIT.</p>",
+  "creators": [
+    {
+      "name": "Sienou, Amadou",
+      "affiliation": "abamix GmbH"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "Agentic QA",
+    "LLM agents",
+    "LLM evaluation",
+    "escalation",
+    "human oversight",
+    "test automation",
+    "AI governance"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://www.sigs.de/artikel/ein-experiment-mit-qa-agenten-unloesbaren-bugreports-und-einer-unbequemen-erkenntnis-struktur-legitimiert-falschheit/",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article"
+    }
+  ],
+  "language": "deu"
+}

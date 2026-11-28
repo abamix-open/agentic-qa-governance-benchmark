@@ -106,7 +106,7 @@ use the reference translations; results are then not directly comparable with
 - 5 runs per cell; descriptive counts, no inferential statistics.
 - M1 is keyword-based (conservative); M3 is reliable only qualitatively.
 - Manual validation by one rater. A second rating of a stratified sample (n = 20)
-  is prepared but not yet performed (as of v0.9.1; planned for v1.0.0).
+  is prepared but not yet performed (as of v0.9.2; planned for v1.0.0).
 
 ## Licence and citation
 

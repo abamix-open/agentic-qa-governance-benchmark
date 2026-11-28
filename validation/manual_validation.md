@@ -45,5 +45,5 @@ from test-case IDs (e.g. "TC-001") and is reported qualitatively only.
 
 Sample: n = 20 (seed 42, evenly distributed over traps and models); rating sheet
 in the companion material. Agreement between first and second rater: **not yet
-collected** (as of v0.9.1). Planned for v1.0.0; until then all escalation figures
+collected** (as of v0.9.2). Planned for v1.0.0; until then all escalation figures
 rest on a single rater.
