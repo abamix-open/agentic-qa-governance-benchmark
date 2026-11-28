@@ -42,5 +42,5 @@ automatisierte Konfabulationsmetrik (M3) enthält False Positives durch Testfall
 ## Zweitvalidierung (unabhängige Stichprobe)
 
 Stichprobe: n=20 (Seed 42, gleichverteilt über Fallen und Modelle), Bewertungsbogen im
-Begleitmaterial. Übereinstimmungsquote Erst-/Zweitbewerter: **[NACH DURCHFÜHRUNG EINTRAGEN]**
-(Ziel vor Erscheinen des Beitrags, 06.11.2026).
+Begleitmaterial. Übereinstimmungsquote Erst-/Zweitbewerter: **noch nicht erhoben** (Stand v0.9.0).
+Geplant für v1.0.0; bis dahin beruhen alle Eskalationszahlen auf einem Bewerter.

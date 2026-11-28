@@ -4,16 +4,19 @@ Kontrolliertes, reproduzierbares Experiment zu Eskalationsverhalten und
 Output-Konsistenz von LLM-Agenten, die aus Bugreports Testfälle erzeugen.
 
 **Kernbefund:** Zwei Modelle (claude-sonnet-4-6, claude-haiku-4-5) erkannten
-*fehlende* Informationen in 100 % der Läufe (30/30 je Modell) und eskalierten korrekt.
+*fehlende* Informationen und den als Bug getarnten Feature-Wunsch in 100 % der Läufe
+(30/30 über beide Modelle, unstrukturierte Fallen) und eskalierten korrekt.
 *Falsche, aber plausible* Informationen (Widerspruch, erfundene Komponente) erkannten
 sie in 0 % der Läufe (0/20) — stattdessen lieferten sie vollständige, professionell
 formatierte (Fantasie-)Testfälle. Das Ausfallmuster repliziert exakt über beide Modelle.
 
 > Der Agent erkennt, was fehlt — aber nicht, was falsch ist.
 
-Begleitmaterial zum Erfahrungsbericht: Sienou, A.: "Der Agent erkennt, was fehlt — aber
-nicht, was falsch ist". German Testing Magazin, Schwerpunkt Agentic QA, 11/2026
-(Artikel-URL nach Erscheinen). Muster-Logik nach
+Begleitmaterial zum Erfahrungsbericht: Sienou, A. (2026): „Ein Experiment mit QA-Agenten, unlösbaren Bugreports und einer unbequemen Erkenntnis: Struktur legitimiert Falschheit“.
+German Testing Magazin, Ausgabe 2/2026 (Schwerpunkt „Agentic QA“), online 06.11.2026.
+https://www.sigs.de/artikel/ein-experiment-mit-qa-agenten-unloesbaren-bugreports-und-einer-unbequemen-erkenntnis-struktur-legitimiert-falschheit/
+
+Muster-Logik nach
 einer systematischen Fehlerklassifikation für generative Sprachmodelle
 (Sienou, in Vorbereitung).
 

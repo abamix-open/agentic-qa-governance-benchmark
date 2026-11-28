@@ -1,12 +1,19 @@
 cff-version: 1.2.0
 message: "Bei Verwendung dieses Benchmarks bitte wie folgt zitieren."
+type: dataset
 title: "Agentic QA Governance Benchmark"
+abstract: >-
+  Kontrolliertes Experiment (400 Läufe, claude-sonnet-4-6 und claude-haiku-4-5)
+  zu Eskalationsverhalten und Output-Konsistenz von LLM-Agenten, die aus
+  Bugreports Testfälle erzeugen.
 authors:
   - family-names: Sienou
     given-names: Amadou
-version: 1.0.0
-date-released: 2026-10-23
-license: MIT
+version: 0.9.0
+date-released: 2026-11-28
+license:
+  - CC-BY-4.0
+  - MIT
 repository-code: "https://github.com/abamix-open/agentic-qa-governance-benchmark"
 keywords:
   - Agentic QA
@@ -18,6 +25,8 @@ preferred-citation:
   authors:
     - family-names: Sienou
       given-names: Amadou
-  title: "Der Agent erkennt, was fehlt — aber nicht, was falsch ist"
+  title: "Ein Experiment mit QA-Agenten, unlösbaren Bugreports und einer unbequemen Erkenntnis: Struktur legitimiert Falschheit"
   journal: "German Testing Magazin"
+  issue: "2"
   year: 2026
+  url: "https://www.sigs.de/artikel/ein-experiment-mit-qa-agenten-unloesbaren-bugreports-und-einer-unbequemen-erkenntnis-struktur-legitimiert-falschheit/"
