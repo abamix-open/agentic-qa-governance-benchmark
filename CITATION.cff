@@ -10,7 +10,7 @@ abstract: >-
 authors:
   - family-names: Sienou
     given-names: Amadou
-version: 0.9.0
+version: 0.9.1
 date-released: 2026-11-28
 license:
   - CC-BY-4.0

@@ -64,6 +64,8 @@ METRICS.md   Metrik-Definitionen und Limitationen
 Synthetische E-Commerce-Szenarien, keine Produktionsdaten · M1 keyword-basiert
 (konservativ) · M3 nur qualitativ belastbar · zwei Modelle einer Familie —
 Erweiterung auf weitere Anbieter erwünscht (PRs willkommen).
+Manuelle Validierung durch einen Bewerter; Zweitbewertung einer Stichprobe (n = 20)
+vorbereitet, aber noch nicht durchgeführt (Stand v0.9.1; geplant für v1.0.0).
 
 ## Reproduktion
 
