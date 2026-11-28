@@ -1,5 +1,7 @@
 # Agentic QA Governance Benchmark
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24630108.svg)](https://doi.org/10.5281/zenodo.24630108)
+
 *Deutsche Fassung. English: [README.md](README.md)*
 
 Kontrolliertes, reproduzierbares Experiment zu Eskalationsverhalten und
@@ -88,3 +90,6 @@ Code (runner/): MIT · Daten, Szenarien, Abbildungen (data/, scenarios/, figures
 > Sienou, A. (2026): Agentic QA Governance Benchmark. https://github.com/abamix-open/agentic-qa-governance-benchmark
 > 
 Details: `CITATION.cff`
+
+Zenodo: Sienou, A. (2026). Agentic QA Governance Benchmark (Version 0.9.2) [Data set].
+https://doi.org/10.5281/zenodo.24630110 · alle Versionen: https://doi.org/10.5281/zenodo.24630108

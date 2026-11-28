@@ -1,5 +1,7 @@
 # Agentic QA Governance Benchmark
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24630108.svg)](https://doi.org/10.5281/zenodo.24630108)
+
 *English version. Deutsche Fassung: [README.de.md](README.de.md)*
 
 A controlled, reproducible experiment on the escalation behaviour and output
@@ -113,7 +115,9 @@ use the reference translations; results are then not directly comparable with
 Code (`runner/`): MIT · data, scenarios, figures (`data/`, `scenarios/`, `figures/`):
 CC BY 4.0
 
-> Sienou, A. (2026). Agentic QA Governance Benchmark [Data set].
-> https://github.com/abamix-open/agentic-qa-governance-benchmark
+> Sienou, A. (2026). Agentic QA Governance Benchmark (Version 0.9.2) [Data set].
+> Zenodo. https://doi.org/10.5281/zenodo.24630110
+
+All versions: https://doi.org/10.5281/zenodo.24630108
 
 Details: `CITATION.cff`
